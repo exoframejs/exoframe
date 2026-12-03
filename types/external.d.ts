@@ -37,6 +37,22 @@ declare module 'multimatch' {
   export default function multimatch(items: string[], patterns: string[]): string[];
 }
 
+declare module 'bcrypt-pbkdf' {
+  const bcryptPbkdf: {
+    pbkdf(
+      pass: Uint8Array,
+      passlen: number,
+      salt: Uint8Array,
+      saltlen: number,
+      key: Uint8Array,
+      keylen: number,
+      rounds: number
+    ): number;
+  };
+
+  export default bcryptPbkdf;
+}
+
 declare module 'sshpk' {
   interface PublicKey {
     createVerify(algorithm: string): {

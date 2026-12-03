@@ -20,6 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "bcrypt-pbkdf": "^1.0.2",
     "got": "^15.0.7",
     "highland": "^2.13.5",
     "lodash": "^4.18.1",

@@ -86,3 +86,11 @@ test('Should execute full login procedure', async () => {
   // make sure logs are correct
   expect(response).toMatchObject({ token });
 });
+
+test('Should reject wrong passphrase for encrypted MLDSA44-ED25519 key', async () => {
+  const mldsaKeyPath = path.join(baseFolder, 'fixtures', 'ssh-keys', 'id_mldsa44_ed25519_encrypted');
+
+  await expect(
+    generateSignature({ keyPath: mldsaKeyPath, passphrase: 'wrong passphrase', loginPhrase: loginRequest.phrase })
+  ).rejects.toThrow('Could not decrypt private key, check your passphrase!');
+});

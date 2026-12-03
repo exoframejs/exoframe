@@ -1,3 +1,4 @@
+import { generateSignature } from 'exoframe-client';
 import { readFileSync } from 'fs';
 import jwt from 'jsonwebtoken';
 import { dirname, join } from 'path';
@@ -175,6 +176,46 @@ test('Should login with admin username and correct token (ED25519)', async () =>
 
   expect(decodedUser.user.username).toBe('admin');
   expect(decodedUser.loggedIn).toBeTruthy();
+});
+
+const loginWithKey = async ({
+  keyName,
+  passphrase,
+  signedPhrase,
+}: {
+  keyName: string;
+  passphrase?: string;
+  signedPhrase?: string;
+}) => {
+  const { phrase, uid } = JSON.parse((await server.inject({ method: 'GET', url: '/login' })).payload);
+  const keyPath = join(currentDir, 'fixtures', 'ssh-keys', keyName);
+  const signature = await generateSignature({ keyPath, passphrase, loginPhrase: signedPhrase ?? phrase });
+  return server.inject({
+    method: 'POST',
+    url: '/login',
+    payload: { user: { username: 'admin' }, signature, requestId: uid },
+  });
+};
+
+test.each([
+  { keyName: 'id_mldsa44_ed25519', passphrase: undefined },
+  { keyName: 'id_mldsa44_ed25519_encrypted', passphrase: 'exoframe-test' },
+  { keyName: 'id_mldsa44_ed25519_openssh_10_6', passphrase: undefined },
+])('Should login with admin username and correct token (MLDSA44-ED25519, $keyName)', async (key) => {
+  const loginResponse = await loginWithKey(key);
+
+  expect(loginResponse.statusCode).toBe(200);
+  const decodedUser = jwt.verify(JSON.parse(loginResponse.payload).token, authConfig.privateKey);
+  expect(decodedUser.user.username).toBe('admin');
+});
+
+test('Should not login with MLDSA44-ED25519 signature of a different phrase', async () => {
+  const loginResponse = await loginWithKey({
+    keyName: 'id_mldsa44_ed25519',
+    signedPhrase: 'hello exoframe some-other-request',
+  });
+
+  expect(loginResponse.statusCode).toBe(401);
 });
 
 test('Should generate valid deploy token', async () => {

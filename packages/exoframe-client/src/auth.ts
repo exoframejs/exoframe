@@ -2,6 +2,7 @@ import { readFile } from 'fs/promises';
 import got from 'got';
 import sshpk from 'sshpk';
 import { getStatusCode } from './http.ts';
+import { readMldsa44Ed25519Key, signWithMldsa44Ed25519 } from './mldsa44Ed25519.ts';
 import type { LoginRequest, LoginResponse } from './types.ts';
 
 interface SignatureParams {
@@ -27,6 +28,10 @@ export async function generateSignature({
   loginPhrase,
 }: SignatureParams): Promise<string | Buffer> {
   const key = await readFile(keyPath);
+  const mldsa44Ed25519Key = readMldsa44Ed25519Key(key);
+  if (mldsa44Ed25519Key) {
+    return signWithMldsa44Ed25519({ key: mldsa44Ed25519Key, passphrase, message: loginPhrase });
+  }
   const pKey = sshpk.parsePrivateKey(key, 'auto', { passphrase });
   const signer = pKey.createSign('sha512');
   signer.update(loginPhrase);

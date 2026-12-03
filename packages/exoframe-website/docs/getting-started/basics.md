@@ -33,6 +33,8 @@ Specify the files you want to ignore in your project's `.exoframeignore` file to
 
 Exoframe utilizes the [sshpk](https://github.com/TritonDataCenter/node-sshpk) package for working with SSH keys, thereby supporting RSA, DSA, ECDSA (nistp-\*), and ED25519 key types in PEM (PKCS#1, PKCS#8), and OpenSSH formats.
 
+Post-quantum MLDSA44-ED25519 keys (`ssh-keygen -t mldsa44-ed25519`) are also supported. Passphrase-protected keys must use the default `aes256-ctr` encryption.
+
 To generate a compatible key, you can follow the [GitHub Instructions](https://help.github.com/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/).
 
 ## Updating Exoframe Server

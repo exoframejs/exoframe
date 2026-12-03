@@ -8,6 +8,7 @@ import { promisify } from 'util';
 import { auth } from '../../config.ts';
 import { getConfig } from '../config/index.ts';
 import { getTokenCollection, reqCollection } from '../db/index.ts';
+import { MLDSA44_ED25519_KEY_TYPES, verifyMldsa44Ed25519 } from './mldsa44Ed25519.ts';
 
 // promisify readfile
 const readFile = promisify(_readFile);
@@ -18,6 +19,9 @@ const publicKeysPath = join(keysFolder, 'authorized_keys');
 
 const verifyWithKey = async ({ key, signature, phrase }) => {
   try {
+    if (MLDSA44_ED25519_KEY_TYPES.some((keyType) => key.startsWith(`${keyType} `))) {
+      return typeof signature === 'string' && verifyMldsa44Ed25519({ authorizedKey: key, signature, message: phrase });
+    }
     // get public key
     const pk = sshpk.parseKey(key);
     // create verifier with current phrase
