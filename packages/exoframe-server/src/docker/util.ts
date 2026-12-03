@@ -1,4 +1,3 @@
-/* eslint no-async-promise-executor: off */
 import logger from '../logger/index.ts';
 import docker from './docker.ts';
 

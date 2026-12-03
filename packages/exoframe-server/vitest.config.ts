@@ -11,7 +11,7 @@ export default defineConfig({
     // increased timeouts for slower CI runners
     testTimeout: 120000,
     hookTimeout: 120000,
-    // run in single threaded mode to prevent container conflicts during tests
-    threads: false,
+    // run test files one at a time to prevent container conflicts during tests
+    fileParallelism: false,
   },
 });

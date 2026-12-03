@@ -1,4 +1,3 @@
-/* eslint no-async-promise-executor: off */
 import { join } from 'path';
 import { pack } from 'tar-fs';
 import { tempDockerDir } from '../config/paths.ts';

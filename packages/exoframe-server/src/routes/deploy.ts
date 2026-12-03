@@ -1,4 +1,3 @@
-/* eslint no-await-in-loop: off */
 import { randomUUID } from 'crypto';
 import _ from 'highland';
 import { getConfig } from '../config/index.ts';

@@ -2,8 +2,11 @@
   // This file is not used in compilation. It is here just for a nice editor experience.
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": ".",
-    // @docusaurus/tsconfig still sets the (now-deprecated) baseUrl; silence until Docusaurus drops it
-    "ignoreDeprecations": "6.0"
+    // TypeScript 7 removed baseUrl, which @docusaurus/tsconfig still sets.
+    // Without baseUrl, inherited paths resolve against @docusaurus/tsconfig's folder, so redeclare them here.
+    "baseUrl": null,
+    "paths": {
+      "@site/*": ["./*"]
+    }
   }
 }
