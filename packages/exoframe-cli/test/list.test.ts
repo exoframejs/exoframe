@@ -117,7 +117,7 @@ test('Should deauth on 401', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Error: authorization expired!",
+        "Error: authorization expired for http://localhost:8080!",
         "Please, relogin and try again.",
       ],
     ]

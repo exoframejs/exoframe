@@ -1,4 +1,5 @@
 import { Command } from 'commander';
+import { endpointOption } from '../config/endpoints.ts';
 import { setupHandler } from '../handlers/setup.ts';
 
 export const createSetupCmd = () => {
@@ -8,6 +9,7 @@ export const createSetupCmd = () => {
     .description('setup new deployment using recipe')
     .argument('[recipe]', 'Name of the recipe to setup')
     .option('-v, --verbose', 'Verbose mode; will output more information')
+    .addOption(endpointOption())
     .action(setupHandler);
 
   return setupCmd;

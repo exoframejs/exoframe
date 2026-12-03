@@ -1,19 +1,22 @@
 import chalk from 'chalk';
 import { pruneSystem } from 'exoframe-client';
 import prettyBytes from 'pretty-bytes';
-import { getConfig, isLoggedIn, logout } from '../../config/index.ts';
+import { getEndpoint, getLoggedInEndpoints, isLoggedIn, logout } from '../../config/endpoints.ts';
+import type { CliEndpointConfig, MultiEndpointOptions } from '../../types.ts';
 
-export const systemPruneHandler = async () => {
-  if (!(await isLoggedIn())) {
+export const systemPruneHandler = async ({ endpoint: endpointTarget, allEndpoints }: MultiEndpointOptions = {}) => {
+  const endpoints = allEndpoints ? await getLoggedInEndpoints() : [await getEndpoint(endpointTarget)];
+  if (!endpoints[0] || !isLoggedIn(endpoints[0])) {
     console.log(chalk.red('Error: not logged in!'), 'Please, login and try again.');
     return;
   }
 
-  // get user config
-  const userConfig = await getConfig();
+  for (const entry of endpoints) {
+    await pruneEndpoint(entry);
+  }
+};
 
-  // get current endpoint and auth token
-  const { endpoint, token } = userConfig;
+const pruneEndpoint = async ({ endpoint, token }: CliEndpointConfig) => {
   const authToken = token ?? '';
 
   console.log(chalk.bold(`Prunning docker system on:`), endpoint);
@@ -26,7 +29,7 @@ export const systemPruneHandler = async () => {
   } catch (e) {
     // if authorization is expired/broken/etc
     if (e.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return;
     }

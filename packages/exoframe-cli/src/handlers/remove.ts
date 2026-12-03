@@ -1,24 +1,33 @@
 import chalk from 'chalk';
 import { removeDeployment } from 'exoframe-client';
-import { getConfig, isLoggedIn, logout } from '../config/index.ts';
+import {
+  findEndpoint,
+  getEndpoint,
+  hasDeployment,
+  isLoggedIn,
+  logout,
+  matchesDeploymentId,
+} from '../config/endpoints.ts';
 import type { RemoveHandlerOptions } from '../types.ts';
 
-export const removeHandler = async (id: string, { token: deployToken }: RemoveHandlerOptions = {}) => {
-  if (!deployToken && !(await isLoggedIn())) {
+export const removeHandler = async (
+  id: string,
+  { token: deployToken, endpoint: endpointTarget }: RemoveHandlerOptions = {}
+) => {
+  // a deployment token only works on its own server, so don't search other endpoints with it
+  const target = deployToken
+    ? await getEndpoint(endpointTarget)
+    : await findEndpoint(endpointTarget, (entry) => hasDeployment(entry, matchesDeploymentId(id)));
+  if (!deployToken && !isLoggedIn(target)) {
     console.log(chalk.red('Error!'), '\nYou need to sign in first or supply a authentication token.');
     return;
   }
 
-  console.log(chalk.bold('Removing deployment:'), id);
-
-  // get user config
-  const userConfig = await getConfig();
-
-  // get current endpoint and auth token
-  const endpoint = userConfig.endpoint;
+  const { endpoint } = target;
+  console.log(chalk.bold('Removing deployment:'), id, chalk.bold('from:'), endpoint);
 
   // get auth token
-  let authToken = userConfig.token ?? '';
+  let authToken = target.token ?? '';
   if (deployToken) {
     authToken = deployToken;
     console.log('\nRemoving using given token..');
@@ -34,7 +43,7 @@ export const removeHandler = async (id: string, { token: deployToken }: RemoveHa
   } catch (e) {
     // if authorization is expired/broken/etc
     if (e instanceof Error && e.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return;
     }

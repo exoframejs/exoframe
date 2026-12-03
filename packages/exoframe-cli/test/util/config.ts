@@ -1,4 +1,3 @@
-import chalk from 'chalk';
 import fs from 'fs';
 import * as fsp from 'fs/promises';
 import * as jsyaml from 'js-yaml';
@@ -36,19 +35,7 @@ const mockConfigModule = (addUser = true) => {
     mockedUserConfig = Object.assign(mockedUserConfig, newCfg);
     return clone(mockedUserConfig);
   });
-  const logout = vi.fn(async () => {
-    delete mockedUserConfig.user;
-    delete mockedUserConfig.token;
-  });
-  const isLoggedIn = vi.fn(async () => {
-    const loggedIn = Boolean(mockedUserConfig.user?.username);
-    if (!loggedIn) {
-      console.log(chalk.red('Error: not logged in!'), 'Please, login first!');
-    }
-    return loggedIn;
-  });
-
-  vi.doMock(configModulePath, () => ({ getConfig, updateConfig, logout, isLoggedIn }));
+  vi.doMock(configModulePath, () => ({ getConfig, updateConfig }));
 
   return () => {
     vi.doUnmock(configModulePath);

@@ -48,7 +48,7 @@ test('Should update traefik via flags', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Updates available!",
@@ -118,7 +118,7 @@ test('Should update exoframe via flags', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Updates available!",
@@ -190,7 +190,7 @@ test('Should update all via flags', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Updates available!",
@@ -268,7 +268,7 @@ test('Should update all interactively', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Updates available!",
@@ -345,7 +345,7 @@ test('Should update exoframe interactively', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Updates available!",
@@ -421,7 +421,7 @@ test('Should update traefik interactively', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Updates available!",
@@ -494,7 +494,7 @@ test('Should update none interactively', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Updates available!",
@@ -558,7 +558,7 @@ test('Should not update if at latest version', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "You are up to date!",
@@ -589,7 +589,7 @@ test('Should deauth on 401', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Checking for updates...",
+        "Checking for updates on http://localhost:8080...",
       ],
       [
         "Update failed!",

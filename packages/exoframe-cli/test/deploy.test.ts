@@ -63,6 +63,13 @@ const cleanLogsFromPaths = (logsArray) => {
 };
 
 const open = (await import('open')).default;
+
+const saveSecondEndpoint = async () => {
+  const { updateConfig } = await import('../src/config/index.ts');
+  await updateConfig({
+    endpoints: [{ endpoint: 'http://localhost:3000', user: { username: 'admin' }, token: 'other-token' }],
+  });
+};
 let program;
 let clearMocks;
 beforeEach(async () => {
@@ -127,12 +134,14 @@ test('Should deploy simple project', async () => {
 });
 
 // test
-test('Should deploy with endpoint flag', async () => {
+test('Should deploy with endpoint flag using login saved for that endpoint', async () => {
   // spy on console
   const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+  await saveSecondEndpoint();
 
   // handle correct request
   const deployServer = nock('http://localhost:3000')
+    .matchHeader('authorization', 'Bearer other-token')
     .post('/deploy')
     .reply(async (_uri, requestBody) => {
       const excgf = await readFile(join(testFolder, 'exoframe.json'));
@@ -178,6 +187,45 @@ test('Should deploy with endpoint flag', async () => {
   // restore console
   consoleSpy.mockReset();
   deployServer.done();
+  await resetUserConfig();
+});
+
+test('Should not send current login to an endpoint that is not saved', async () => {
+  const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+  const deployServer = nock('http://localhost:3000').post('/deploy').reply(200);
+
+  await program.parseAsync(['deploy', '--endpoint', 'http://localhost:3000', testFolder], { from: 'user' });
+  await setTimeout(IO_TIMEOUT);
+
+  expect(deployServer.isDone()).toBeFalsy();
+  expect(consoleSpy.mock.calls).toContainEqual(['Error: not logged in!', 'Please, login and try again.']);
+});
+
+test('Should update project on the endpoint that runs it', async () => {
+  const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+  await saveSecondEndpoint();
+  const otherProject = { ...deployments[0], Config: { Labels: { 'exoframe.project': 'other' } } };
+  const project = { ...deployments[0], Config: { Labels: { 'exoframe.project': 'exo-admin-test-html-project' } } };
+  nock('http://localhost:8080')
+    .get('/list')
+    .reply(200, { containers: [otherProject] });
+  nock('http://localhost:3000')
+    .get('/list')
+    .reply(200, { containers: [project] });
+  const updateServer = nock('http://localhost:3000')
+    .matchHeader('authorization', 'Bearer other-token')
+    .post('/update')
+    .reply(() => replyWithStream([{ message: 'Deployment success!', deployments, level: 'info' }]));
+
+  await program.parseAsync(['deploy', '--update', testFolder], { from: 'user' });
+  await setTimeout(IO_TIMEOUT);
+
+  expect(updateServer.isDone()).toBeTruthy();
+  expect(cleanLogsFromPaths(consoleSpy.mock.calls)[0]).toEqual([
+    'Updating /test_html_project to endpoint:',
+    'http://localhost:3000',
+  ]);
+  await resetUserConfig();
 });
 
 // test

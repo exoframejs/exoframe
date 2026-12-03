@@ -6,15 +6,21 @@ import { formatServices } from './utils/formatServices.ts';
 interface ListDeploymentsParams {
   endpoint: string;
   token: string;
+  timeout?: number;
 }
 
-export const listDeployments = async ({ endpoint, token }: ListDeploymentsParams): Promise<FormattedService[]> => {
+export const listDeployments = async ({
+  endpoint,
+  token,
+  timeout,
+}: ListDeploymentsParams): Promise<FormattedService[]> => {
   const remoteUrl = `${endpoint}/list`;
   const options = {
     headers: {
       Authorization: `Bearer ${token}`,
     },
     responseType: 'json' as const,
+    timeout: { request: timeout },
   };
 
   let containers: ServiceSpec[] = [];

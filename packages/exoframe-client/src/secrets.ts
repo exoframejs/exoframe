@@ -15,13 +15,18 @@ interface CreateSecretParams extends SecretNameParams {
   value: string;
 }
 
-export const listSecrets = async ({ endpoint, token }: EndpointTokenParams): Promise<Secret[]> => {
+export const listSecrets = async ({
+  endpoint,
+  token,
+  timeout,
+}: EndpointTokenParams & { timeout?: number }): Promise<Secret[]> => {
   try {
     const {
       body: { secrets },
     } = await got.get<{ secrets: Secret[] }>(`${endpoint}/secrets`, {
       headers: { Authorization: `Bearer ${token}` },
       responseType: 'json',
+      timeout: { request: timeout },
     });
     return secrets;
   } catch (error) {

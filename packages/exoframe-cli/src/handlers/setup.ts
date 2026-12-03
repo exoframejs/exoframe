@@ -2,20 +2,20 @@ import chalk from 'chalk';
 import { executeRecipe, getRecipeQuestions } from 'exoframe-client';
 import inquirer from 'inquirer';
 import ora from 'ora';
-import { getConfig, isLoggedIn, logout } from '../config/index.ts';
+import { getEndpoint, isLoggedIn, logout } from '../config/endpoints.ts';
 import type { CliPromptQuestion, SetupHandlerOptions } from '../types.ts';
 
-export const setupHandler = async (recipe?: string, { verbose }: SetupHandlerOptions = {}) => {
-  if (!(await isLoggedIn())) {
+export const setupHandler = async (
+  recipe?: string,
+  { verbose, endpoint: endpointTarget }: SetupHandlerOptions = {}
+) => {
+  const target = await getEndpoint(endpointTarget);
+  if (!isLoggedIn(target)) {
     console.log(chalk.red('Error!'), '\nYou need to sign in first or supply a authentication token.');
     return;
   }
 
-  // get user config
-  const userConfig = await getConfig();
-
-  // get current endpoint and auth token
-  const { endpoint, token } = userConfig;
+  const { endpoint, token } = target;
   const authToken = token ?? '';
 
   console.log(chalk.bold('Setting new deployment using recipe at:'), endpoint);
@@ -69,7 +69,7 @@ export const setupHandler = async (recipe?: string, { verbose }: SetupHandlerOpt
     spinner.fail('Recipe execution failed!');
     // if authorization is expired/broken/etc
     if (e instanceof Error && e.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return;
     }

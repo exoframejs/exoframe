@@ -1,4 +1,5 @@
 import { Command } from 'commander';
+import { endpointOption } from '../config/endpoints.ts';
 import { templateAddHandler } from '../handlers/template/add.ts';
 import { templateListHandler } from '../handlers/template/list.ts';
 import { templateRemoveHandler } from '../handlers/template/remove.ts';
@@ -9,7 +10,8 @@ export const createTemplateCmd = () => {
   templateCmd
     .command('list')
     .alias('ls')
-    .description('List currently installed deployment templates')
+    .description('List installed deployment templates on all endpoints')
+    .addOption(endpointOption())
     .action(templateListHandler);
 
   templateCmd
@@ -17,6 +19,7 @@ export const createTemplateCmd = () => {
     .description('Install new deployment template')
     .argument('[name]', 'Name of the template to install')
     .option('-v, --verbose', 'Verbose mode; will output more information')
+    .addOption(endpointOption())
     .action(templateAddHandler);
 
   templateCmd
@@ -25,6 +28,7 @@ export const createTemplateCmd = () => {
     .description('Remove deployment template')
     .argument('[name]', 'Name of the template to remove')
     .option('-v, --verbose', 'Verbose mode; will output more information')
+    .addOption(endpointOption())
     .action(templateRemoveHandler);
 
   return templateCmd;

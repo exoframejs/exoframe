@@ -14,6 +14,14 @@ export interface CliUserConfig extends CliEndpointConfig {
   endpoints?: CliEndpointConfig[];
 }
 
+export interface EndpointOptions {
+  endpoint?: string;
+}
+
+export interface MultiEndpointOptions extends EndpointOptions {
+  allEndpoints?: boolean;
+}
+
 export interface BasicAuthUser {
   username: string;
   password: string;
@@ -88,9 +96,8 @@ export interface CliError extends Error {
   response?: ErrorResponse;
 }
 
-export interface DeployHandlerOptions {
+export interface DeployHandlerOptions extends EndpointOptions {
   config?: string;
-  endpoint?: string;
   token?: string;
   update?: boolean;
   buildLocal?: boolean;
@@ -105,23 +112,23 @@ export interface LoginHandlerOptions {
   url?: string;
 }
 
-export interface SetupHandlerOptions {
+export interface SetupHandlerOptions extends EndpointOptions {
   verbose?: boolean;
 }
 
-export interface TemplateHandlerOptions {
+export interface TemplateHandlerOptions extends EndpointOptions {
   verbose?: boolean;
 }
 
-export interface SecretPromptOptions {
+export interface SecretPromptOptions extends EndpointOptions {
   name?: string;
   value?: string;
 }
 
-export interface SecretGetOptions {
+export interface SecretGetOptions extends EndpointOptions {
   yes?: boolean;
 }
 
-export interface RemoveHandlerOptions {
+export interface RemoveHandlerOptions extends EndpointOptions {
   token?: string;
 }

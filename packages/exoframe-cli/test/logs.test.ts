@@ -71,6 +71,8 @@ test('Should get list of deployments', async () => {
       [
         "Getting logs for deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
         "
     ",
       ],
@@ -140,6 +142,8 @@ test('Should deauth on 401', async () => {
       [
         "Getting logs for deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
         "
     ",
       ],

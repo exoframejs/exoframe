@@ -11,11 +11,16 @@ interface TemplateMutationParams extends TemplateParams {
   template: string;
 }
 
-export const listTemplates = async ({ endpoint, token }: TemplateParams): Promise<Record<string, string>> => {
+export const listTemplates = async ({
+  endpoint,
+  token,
+  timeout,
+}: TemplateParams & { timeout?: number }): Promise<Record<string, string>> => {
   try {
     const { body } = await got.get<Record<string, string>>(`${endpoint}/templates`, {
       headers: { Authorization: `Bearer ${token}` },
       responseType: 'json',
+      timeout: { request: timeout },
     });
     return body;
   } catch (error) {

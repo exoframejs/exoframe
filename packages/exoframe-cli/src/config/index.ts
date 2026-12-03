@@ -1,4 +1,3 @@
-import chalk from 'chalk';
 import { mkdir, readFile, stat, writeFile } from 'fs/promises';
 import * as jsyaml from 'js-yaml';
 import { homedir } from 'os';
@@ -77,31 +76,4 @@ export async function updateConfig(newCfg: Partial<CliUserConfig>) {
   const currentConfig = await getConfig();
   const cfg = normalizeConfig(Object.assign(currentConfig, newCfg));
   await writeFile(configPath, jsyaml.dump(cfg), 'utf8');
-}
-
-/**
- * Checks whether the current config contains an authenticated user.
- *
- * @returns Whether the CLI currently has a logged-in user.
- */
-export async function isLoggedIn() {
-  const userConfig = await getConfig();
-  if (!userConfig.user || !userConfig.user.username) {
-    console.log(chalk.red('Error: not logged in!'), 'Please, login first!');
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Removes the current user session from the CLI config.
- *
- * @returns Resolves when the stored session has been cleared.
- */
-export async function logout() {
-  const userConfig = await getConfig();
-  delete userConfig.user;
-  delete userConfig.token;
-  await updateConfig(userConfig);
 }

@@ -450,11 +450,7 @@ test('Should deauth on 401 on list', async () => {
   expect(consoleSpy.mock.calls).toMatchInlineSnapshot(`
     [
       [
-        "Listing deployment secrets for:",
-        "http://localhost:8080",
-      ],
-      [
-        "Error: authorization expired!",
+        "Error: authorization expired for http://localhost:8080!",
         "Please, relogin and try again.",
       ],
     ]

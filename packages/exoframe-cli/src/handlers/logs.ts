@@ -1,27 +1,28 @@
 import chalk from 'chalk';
 import { getLogs } from 'exoframe-client';
-import { getConfig, isLoggedIn, logout } from '../config/index.ts';
+import { findEndpoint, hasDeployment, isLoggedIn, logout, matchesDeploymentId } from '../config/endpoints.ts';
+import type { EndpointOptions } from '../types.ts';
 
-interface LogsHandlerOptions {
+interface LogsHandlerOptions extends EndpointOptions {
   follow?: boolean;
   tail?: string;
   since?: string;
   until?: string;
 }
 
-export const logsHandler = async (id, { follow = false, tail, since, until }: LogsHandlerOptions = {}) => {
-  if (!(await isLoggedIn())) {
+export const logsHandler = async (
+  id: string,
+  { follow = false, tail, since, until, endpoint: endpointTarget }: LogsHandlerOptions = {}
+) => {
+  const target = await findEndpoint(endpointTarget, (entry) => hasDeployment(entry, matchesDeploymentId(id)));
+  if (!isLoggedIn(target)) {
     console.log(chalk.red('Error: not logged in!'), 'Please, login and try again.');
     return;
   }
 
-  console.log(chalk.bold('Getting logs for deployment:'), id, '\n');
+  const { endpoint, token } = target;
+  console.log(chalk.bold('Getting logs for deployment:'), id, chalk.bold('from:'), endpoint, '\n');
 
-  // get user config
-  const userConfig = await getConfig();
-
-  // get current endpoint and auth token
-  const { endpoint, token } = userConfig;
   const authToken = token ?? '';
 
   // services request url
@@ -29,7 +30,7 @@ export const logsHandler = async (id, { follow = false, tail, since, until }: Lo
   logsEmitter.on('error', async (e) => {
     // if authorization is expired/broken/etc
     if (e.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return;
     }

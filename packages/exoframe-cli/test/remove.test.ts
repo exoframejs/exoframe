@@ -42,6 +42,8 @@ test('Should remove by id', async () => {
       [
         "Removing deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
       ],
       [
         "Deployment removed!",
@@ -74,6 +76,8 @@ test('Should remove by url', async () => {
       [
         "Removing deployment:",
         "test.example.com",
+        "from:",
+        "http://localhost:8080",
       ],
       [
         "Deployment removed!",
@@ -109,6 +113,8 @@ test('Should remove by token instead of default auth', async () => {
       [
         "Removing deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
       ],
       [
         "
@@ -145,6 +151,8 @@ test('Should show remove error', async () => {
       [
         "Removing deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
       ],
       [
         "Error removing project:",
@@ -178,6 +186,8 @@ test('Should show not found error', async () => {
       [
         "Removing deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
       ],
       [
         "Error: container or function was not found!",
@@ -211,6 +221,8 @@ test('Should show not found error on empty body', async () => {
       [
         "Removing deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
       ],
       [
         "Error: container or function was not found!",
@@ -244,6 +256,8 @@ test('Should deauth on 401', async () => {
       [
         "Removing deployment:",
         "test-id",
+        "from:",
+        "http://localhost:8080",
       ],
       [
         "Error: authorization expired!",

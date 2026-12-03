@@ -1,9 +1,9 @@
 import chalk from 'chalk';
-import { deploy as deployExo } from 'exoframe-client';
+import { deploy as deployExo, getProjectName } from 'exoframe-client';
 import type { LogEntry } from 'exoframe-client';
 import open from 'open';
 import ora from 'ora';
-import { getConfig, isLoggedIn, logout } from '../config/index.ts';
+import { findEndpoint, getEndpoint, hasDeployment, isLoggedIn, logout } from '../config/endpoints.ts';
 import type { CliError, DeployHandlerOptions } from '../types.ts';
 import { renderDeployments } from '../util/renderDeployments.ts';
 
@@ -20,17 +20,21 @@ export const deployProject = async (folder?: string, options: DeployHandlerOptio
     open: openInBrowser,
     verbose,
   } = options;
+  // an update goes to the endpoint already running the project; a deployment token only works on its own server
+  const target =
+    update && !deployToken
+      ? await findEndpoint(userEndpoint, async (entry) => {
+          const project = await getProjectName({ folder, configFile: config, username: entry.user?.username ?? '' });
+          return hasDeployment(entry, (deployment) => deployment.project === project);
+        })
+      : await getEndpoint(userEndpoint);
   // exit if not logged in and no token provided
-  if (!deployToken && !(await isLoggedIn())) {
+  if (!deployToken && !isLoggedIn(target)) {
     console.log(chalk.red('Error: not logged in!'), 'Please, login and try again.');
     return;
   }
 
-  // get user config
-  const userConfig = await getConfig();
-
-  // select endpoint
-  const endpoint = userEndpoint ?? userConfig.endpoint;
+  const { endpoint } = target;
 
   console.log(chalk.bold(`${update ? 'Updating' : 'Deploying'} ${folder ?? 'current project'} to endpoint:`), endpoint);
 
@@ -40,7 +44,7 @@ export const deployProject = async (folder?: string, options: DeployHandlerOptio
     spinner = ora('Deploying project to server...').start();
   }
 
-  let authToken = userConfig.token;
+  let authToken = target.token;
   if (deployToken) {
     authToken = deployToken;
     console.log('\nDeploying using given token..');
@@ -95,7 +99,7 @@ export const deployProject = async (folder?: string, options: DeployHandlerOptio
     const response = error.response ?? {};
     // if authorization is expired/broken/etc
     if (response.statusCode === 401 || error.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return process.exit(1);
     }

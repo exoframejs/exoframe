@@ -2,24 +2,24 @@ import chalk from 'chalk';
 import { addTemplate } from 'exoframe-client';
 import inquirer from 'inquirer';
 import ora from 'ora';
-import { getConfig, isLoggedIn, logout } from '../../config/index.ts';
+import { getEndpoint, isLoggedIn, logout } from '../../config/endpoints.ts';
 import type { CliPromptQuestion, TemplateHandlerOptions } from '../../types.ts';
 import type { TemplateLogEntry } from 'exoframe-client';
 
 const getLogMessage = (line: string | TemplateLogEntry): string | null =>
   typeof line === 'string' ? null : line.message.trim();
 
-export const templateAddHandler = async (name?: string, { verbose }: TemplateHandlerOptions = {}) => {
-  if (!(await isLoggedIn())) {
+export const templateAddHandler = async (
+  name?: string,
+  { verbose, endpoint: endpointTarget }: TemplateHandlerOptions = {}
+) => {
+  const target = await getEndpoint(endpointTarget);
+  if (!isLoggedIn(target)) {
     console.log(chalk.red('Error: not logged in!'), 'Please, login and try again.');
     return;
   }
 
-  // get user config
-  const userConfig = await getConfig();
-
-  // get current endpoint and auth token
-  const { endpoint, token } = userConfig;
+  const { endpoint, token } = target;
   const authToken = token ?? '';
 
   console.log(chalk.bold(`Adding new deployment template for:`), endpoint);
@@ -65,7 +65,7 @@ export const templateAddHandler = async (name?: string, { verbose }: TemplateHan
 
     // if authorization is expired/broken/etc
     if (e instanceof Error && e.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return;
     }

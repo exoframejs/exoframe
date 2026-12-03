@@ -6,7 +6,7 @@ import path from 'path';
 import { serializeError } from 'serialize-error';
 import tar from 'tar-fs';
 import { checkToken } from './auth.ts';
-import { buildLocally } from './buildLocally.ts';
+import { buildLocally, projectFromConfig } from './buildLocally.ts';
 import { EXOFRAME_CONFIG_SCHEMA_URL } from './config.ts';
 import type {
   Config,
@@ -37,6 +37,29 @@ const folderToWorkdir = (folder?: string): string => {
   }
 
   return path.join(cwd, folder);
+};
+
+/**
+ * Gets the name of the project a deployment from this folder belongs to on the server.
+ *
+ * @param params - Project folder, config file name and the username the server deploys as.
+ * @returns Project name, the one `update` replaces.
+ */
+export const getProjectName = async ({
+  folder,
+  configFile = 'exoframe.json',
+  username,
+}: {
+  folder?: string;
+  configFile?: string;
+  username: string;
+}): Promise<string> => {
+  const workdir = folderToWorkdir(folder);
+  // deploy creates a config named after the folder when there is none, so use the same name
+  const config: Config = await readFile(path.join(workdir, configFile), 'utf-8').then(JSON.parse, () => ({
+    name: path.basename(workdir),
+  }));
+  return projectFromConfig({ username, config });
 };
 
 const streamToResponse = async ({

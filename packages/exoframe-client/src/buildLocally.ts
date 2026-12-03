@@ -42,6 +42,14 @@ const noop = () => {};
 const localImageTag = ({ username, config }: { username: string; config: Config }) =>
   `exo-${kebabCase(username)}-${kebabCase(config.name)}:latest`;
 
+// KEEP IN SYNC with `projectFromConfig` in `exoframe-server` (`src/util/index.ts`): updates replace the
+// containers of this project, so the CLI uses it to find which endpoint runs a project.
+export const projectFromConfig = ({ username, config }: { username: string; config: Config }) =>
+  config.project ||
+  localImageTag({ username, config })
+    .split(':')[0]
+    .replace(/[^a-zA-Z0-9_-]/g, '');
+
 // docker output is attached to the error response, mirroring the shape of server-side build errors
 const dockerError = (message: string, log: string[]): DockerError => {
   const error: DockerError = new Error(message);

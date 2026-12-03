@@ -1,7 +1,7 @@
 import chalk from 'chalk';
 import { getSecret, listSecrets } from 'exoframe-client';
 import inquirer from 'inquirer';
-import { getConfig, isLoggedIn, logout } from '../../config/index.ts';
+import { ENDPOINT_TIMEOUT, findEndpoint, getEndpoint, isLoggedIn, logout } from '../../config/endpoints.ts';
 import type { CliPromptQuestion, SecretGetOptions } from '../../types.ts';
 
 type LegacySecret = {
@@ -14,17 +14,20 @@ type LegacySecret = {
   secretValue?: string;
 };
 
-export const getSecretHandler = async (name?: string, { yes }: SecretGetOptions = {}) => {
-  if (!(await isLoggedIn())) {
+export const getSecretHandler = async (name?: string, { yes, endpoint: endpointTarget }: SecretGetOptions = {}) => {
+  const target = name
+    ? await findEndpoint(endpointTarget, async ({ endpoint, token }) =>
+        (await listSecrets({ endpoint, token: token ?? '', timeout: ENDPOINT_TIMEOUT })).some(
+          (secret) => secret.name === name
+        )
+      )
+    : await getEndpoint(endpointTarget);
+  if (!isLoggedIn(target)) {
     console.log(chalk.red('Error: not logged in!'), 'Please, login and try again.');
     return;
   }
 
-  // get user config
-  const userConfig = await getConfig();
-
-  // get current endpoint and auth token
-  const { endpoint, token } = userConfig;
+  const { endpoint, token } = target;
   const authToken = token ?? '';
 
   console.log(chalk.bold(`Getting deployment secret for:`), endpoint);
@@ -76,7 +79,7 @@ export const getSecretHandler = async (name?: string, { yes }: SecretGetOptions 
   } catch (e) {
     // if authorization is expired/broken/etc
     if (e instanceof Error && e.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return;
     }

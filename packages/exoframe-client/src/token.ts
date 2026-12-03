@@ -11,13 +11,18 @@ interface NamedTokenParams extends TokenParams {
   name: string;
 }
 
-export const listTokens = async ({ endpoint, token }: TokenParams): Promise<Token[]> => {
+export const listTokens = async ({
+  endpoint,
+  token,
+  timeout,
+}: TokenParams & { timeout?: number }): Promise<Token[]> => {
   try {
     const {
       body: { tokens },
     } = await got.get<{ tokens: Token[] }>(`${endpoint}/deployToken`, {
       headers: { Authorization: `Bearer ${token}` },
       responseType: 'json',
+      timeout: { request: timeout },
     });
     return tokens;
   } catch (error) {

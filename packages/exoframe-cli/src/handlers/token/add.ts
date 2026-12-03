@@ -2,20 +2,17 @@ import chalk from 'chalk';
 import { createToken } from 'exoframe-client';
 import inquirer from 'inquirer';
 import ora from 'ora';
-import { getConfig, isLoggedIn, logout } from '../../config/index.ts';
-import type { CliPromptQuestion } from '../../types.ts';
+import { getEndpoint, isLoggedIn, logout } from '../../config/endpoints.ts';
+import type { CliPromptQuestion, EndpointOptions } from '../../types.ts';
 
-export const tokenAddHandler = async (name?: string) => {
-  if (!(await isLoggedIn())) {
+export const tokenAddHandler = async (name: string | undefined, { endpoint: endpointTarget }: EndpointOptions = {}) => {
+  const target = await getEndpoint(endpointTarget);
+  if (!isLoggedIn(target)) {
     console.log(chalk.red('Error: not logged in!'), 'Please, login and try again.');
     return;
   }
 
-  // get user config
-  const userConfig = await getConfig();
-
-  // get current endpoint and auth token
-  const { endpoint, token } = userConfig;
+  const { endpoint, token } = target;
   const authToken = token ?? '';
 
   console.log(chalk.bold(`Adding new deployment token for:`), endpoint);
@@ -52,7 +49,7 @@ export const tokenAddHandler = async (name?: string) => {
 
     // if authorization is expired/broken/etc
     if (e instanceof Error && e.message === 'Authorization expired!') {
-      await logout();
+      await logout(endpoint);
       console.log(chalk.red('Error: authorization expired!'), 'Please, relogin and try again.');
       return;
     }
