@@ -1,6 +1,6 @@
 {
   "name": "exoframe",
-  "version": "8.1.0-pre",
+  "version": "8.1.0",
   "description": "CLI for Exoframe, self-hosted deployment tool",
   "main": "dist/index.js",
   "bin": "dist/index.js",
@@ -25,7 +25,7 @@
     "chalk": "^6.0.1",
     "cli-table3": "^0.6.5",
     "commander": "^15.1.0",
-    "exoframe-client": "^8.1.0-pre",
+    "exoframe-client": "^8.1.0",
     "got": "^16.2.0",
     "inquirer": "^14.3.1",
     "lodash": "^4.18.1",
