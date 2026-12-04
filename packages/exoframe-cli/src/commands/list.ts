@@ -9,6 +9,7 @@ export const createListCmd = () => {
     .description('list active deployments on all endpoints')
     .alias('ls')
     .addOption(endpointOption())
+    .option('--details', 'Show deployment IDs and types')
     .action(listHandler);
 
   return listCmd;

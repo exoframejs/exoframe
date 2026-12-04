@@ -1,10 +1,10 @@
 import chalk from 'chalk';
 import { listDeployments } from 'exoframe-client';
 import { listFromEndpoints } from '../config/endpoints.ts';
-import type { EndpointOptions } from '../types.ts';
+import type { ListHandlerOptions } from '../types.ts';
 import { renderDeployments } from '../util/renderDeployments.ts';
 
-export const listHandler = ({ endpoint }: EndpointOptions = {}) =>
+export const listHandler = ({ endpoint, details }: ListHandlerOptions = {}) =>
   listFromEndpoints({
     target: endpoint,
     request: listDeployments,
@@ -17,6 +17,6 @@ export const listHandler = ({ endpoint }: EndpointOptions = {}) =>
 
       console.log(chalk.green(`${containers.length} deployments found on ${endpoint}:\n`));
       console.log(`> ${chalk.blue.bold.underline('Normal')} deployments:\n`);
-      renderDeployments(containers);
+      renderDeployments(containers, { details });
     },
   });

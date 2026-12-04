@@ -78,7 +78,7 @@ export const deployProject = async (folder?: string, options: DeployHandlerOptio
     // log result
     console.log('Your project is now deployed as:\n');
     // create table
-    renderDeployments(formattedServices);
+    renderDeployments(formattedServices, { details: true });
 
     // open in browser
     if (openInBrowser && formattedServices[0].domain && formattedServices[0].domain !== 'not set') {

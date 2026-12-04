@@ -18,6 +18,10 @@ export interface EndpointOptions {
   endpoint?: string;
 }
 
+export interface ListHandlerOptions extends EndpointOptions {
+  details?: boolean;
+}
+
 export interface MultiEndpointOptions extends EndpointOptions {
   allEndpoints?: boolean;
 }

@@ -12,7 +12,7 @@ sidebar_position: 1
 | `deploy [options] [folder]`      | Deploy the specified folder                                            |
 | `endpoint [switch, add, remove]` | Manage endpoints of the Exoframe server                                |
 | `login [options]`                | Log into the Exoframe server                                           |
-| `list\|ls`                       | List deployed projects on all endpoints                                |
+| `list\|ls [options]`             | List deployed projects on all endpoints (`--details` shows IDs, types) |
 | `logs\|log \<id\>`               | Get logs for an existing deployment or project                         |
 | `remove\|rm \<id\>`              | Remove an existing deployment or project                               |
 | `secret [add, ls, rm, get]`      | Create, list, remove, or get deployment secrets                        |
