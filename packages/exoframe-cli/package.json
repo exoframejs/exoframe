@@ -1,6 +1,6 @@
 {
   "name": "exoframe",
-  "version": "8.1.0",
+  "version": "8.1.1",
   "description": "CLI for Exoframe, self-hosted deployment tool",
   "main": "dist/index.js",
   "bin": "dist/index.js",
